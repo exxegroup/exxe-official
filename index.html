@@ -3199,6 +3199,48 @@ function setLegalLang(page,lang){
   #beranda .hero-grid>.reveal:first-child>p{display:none}
 }
 
+/* ===== round 6b: price cards ===== */
+/* Border: the gradient now turns inside the card's own border (no big rotating layer behind it).
+   The old layer was a rectangle 2x the card: on a tall phone card it could not cover the top and bottom edges while turning, so parts of the border vanished. */
+@property --pl6{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes pl6rot{to{--pl6:360deg}}
+#pricing .pl-card{--pl6:0deg;-webkit-mask-image:none!important;transform:none!important;
+  background:conic-gradient(from var(--pl6),#030C00 0deg,#0D2500 30deg,#7DC200 80deg,#C8FF00 90deg,#7DC200 100deg,#0D2500 150deg,#030C00 160deg,#030C00 180deg,#0D2500 210deg,#7DC200 260deg,#C8FF00 270deg,#7DC200 280deg,#0D2500 330deg,#030C00 350deg,#030C00 360deg)!important;
+  animation:pl6rot 12s linear infinite!important}
+#pricing .pl-card::before{display:none!important}
+
+/* The Executive: obsidian + champagne gold. One quiet metal instead of lime + yellow + red:
+   low saturation, deep base, light used only on the edges and the price. */
+#pricing .pl-card.x{
+  --gold1:#F3E5C0;--gold2:#D8BC85;--gold3:#A8864F;--gold4:#5E4A28;
+  background:conic-gradient(from var(--pl6),#0B0A07 0deg,#2A2216 30deg,var(--gold3) 78deg,var(--gold1) 90deg,var(--gold3) 102deg,#2A2216 150deg,#0B0A07 160deg,#0B0A07 180deg,#2A2216 210deg,var(--gold3) 258deg,var(--gold1) 270deg,var(--gold3) 282deg,#2A2216 330deg,#0B0A07 350deg,#0B0A07 360deg)!important;
+  animation-duration:16s!important;
+  box-shadow:0 0 0 1px rgba(216,188,133,.08),0 0 28px rgba(216,188,133,.12),0 30px 60px -20px rgba(0,0,0,.8)!important}
+#pricing .pl-card.x .pl-in{background:radial-gradient(120% 60% at 50% -10%,rgba(216,188,133,.10),transparent 60%),linear-gradient(165deg,#0E0F0B 0%,#080907 55%,#050604 100%)}
+#pricing .pl-card.x .pl-in::before{background:radial-gradient(ellipse at 100% 0%,rgba(243,229,192,.06),transparent 55%)}
+#pricing .pl-card.x .pl-in::after{background:linear-gradient(90deg,transparent,rgba(243,229,192,.7),transparent)}
+#pricing .pl-card.x::after{background:linear-gradient(180deg,rgba(255,244,220,.035) 0%,rgba(255,255,255,0) 30%),linear-gradient(105deg,transparent 0%,transparent 22%,rgba(255,240,210,.03) 30%,transparent 38%)}
+#pricing .pl-card.x .pl-ribbon{background:linear-gradient(135deg,#1A160E,#0E0C08);color:var(--gold1);border:1px solid rgba(216,188,133,.45);border-top:0;letter-spacing:.2em;box-shadow:0 8px 20px -10px rgba(0,0,0,.8)}
+#pricing .pl-card.x .role-exec{color:var(--gold2);background:rgba(216,188,133,.07);border-color:rgba(216,188,133,.35);text-shadow:none}
+#pricing .pl-card.x .pl-name{color:#F6F0E2}
+#pricing .pl-card.x .pl-for{color:rgba(236,228,210,.66)}
+#pricing .pl-card.x .pl-price{background:linear-gradient(180deg,#FBF3DD 0%,var(--gold1) 30%,var(--gold2) 62%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(216,188,133,.16))}
+#pricing .pl-card.x .pl-per{color:rgba(216,200,165,.55)}
+#pricing .pl-card.x .pl-eq{color:#D9C9A2}
+#pricing .pl-card.x .pl-pill{border-color:rgba(216,188,133,.35);background:rgba(216,188,133,.06);color:var(--gold1)}
+#pricing .pl-card.x .pl-pill i{color:var(--gold2)}
+#pricing .pl-card.x .pl-line{background:linear-gradient(90deg,rgba(216,188,133,.45),transparent)}
+#pricing .pl-card.x .pl-list li{color:rgba(236,228,210,.62)}
+#pricing .pl-card.x .pl-list li b{color:#F6F0E2}
+#pricing .pl-card.x .pl-list li i{background:transparent;border:1px solid rgba(216,188,133,.6);color:var(--gold1);box-shadow:none;font-size:.52rem}
+#pricing .pl-card.x .pl-cta.solid{background:linear-gradient(180deg,#F6EACB 0%,#DCC18C 48%,#B8975D 100%);color:#17120A;border:1px solid rgba(255,244,214,.5);box-shadow:0 10px 30px -12px rgba(216,188,133,.55),inset 0 1px 0 rgba(255,255,255,.55)}
+#pricing .pl-card.x .pl-cta.solid:hover{background:linear-gradient(180deg,#FBF2DA 0%,#E6CD9A 48%,#C4A36A 100%);box-shadow:0 14px 34px -12px rgba(216,188,133,.7),inset 0 1px 0 rgba(255,255,255,.6)}
+#pricing .pl-card.x .pl-note{color:rgba(216,200,165,.5)}
+@media (prefers-reduced-motion:reduce){#pricing .pl-card{animation:none!important}}
+
+/* demo file missing on the host: no full-screen link */
+.no-demo #dvxFull{display:none!important}
+
 /* ===== EXXE AI chat ===== */
 .xa-launch{position:fixed;right:24px;bottom:24px;z-index:1500;width:64px;height:64px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,#1C3A06,#071200 70%);box-shadow:0 0 0 1px rgba(200,255,0,.35),0 12px 30px -8px rgba(0,0,0,.8),0 0 26px rgba(155,224,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
 .xa-launch:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 0 1px rgba(200,255,0,.6),0 16px 36px -8px rgba(0,0,0,.85),0 0 36px rgba(155,224,0,.4)}
@@ -3357,6 +3399,19 @@ function setLegalLang(page,lang){
     return false;
   };
   var still2 = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  /* the playable demo lives in a second file (exxe-demo.html). If the host is missing it, keep the poster instead of showing the host's 404 page inside the devices */
+  if (/^https?:/.test(location.protocol)) {
+    try {
+      fetch('exxe-demo.html', { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        if (r.status !== 404) return;
+        document.documentElement.classList.add('no-demo');
+        document.querySelectorAll('.dvx-play').forEach(function (b) {
+          b.addEventListener('click', function (e) { e.stopImmediatePropagation(); e.preventDefault(); try { showToast(currentLang === 'id' ? 'Demo sedang diperbarui, coba lagi sebentar lagi.' : 'The demo is being updated, please check back soon.'); } catch (x) {} }, true);
+        });
+      }).catch(function () {});
+    } catch (e) {}
+  }
 
   /* defaults: English on every load, the app preview first */
   try { setLang('en'); } catch (e) {}
