@@ -2980,7 +2980,7 @@ function setLegalLang(page,lang){
 .h5-blob.b{width:34vw;height:34vw;left:-8%;top:38%;background:radial-gradient(circle,rgba(60,140,0,.28),transparent 65%);animation-duration:28s}
 .h5-blob.c{width:26vw;height:26vw;left:70%;top:55%;background:radial-gradient(circle,rgba(200,255,0,.16),transparent 65%);animation-duration:18s}
 @keyframes h5drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(-4vw,3vh) scale(1.1)}100%{transform:translate(3vw,-2vh) scale(.95)}}
-.h5-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(200,255,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(200,255,0,.05) 1px,transparent 1px);background-size:72px 72px;-webkit-mask:radial-gradient(ellipse 70% 62% at 62% 44%,#000 18%,transparent 76%);mask:radial-gradient(ellipse 70% 62% at 62% 44%,#000 18%,transparent 76%)}
+.h5-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(200,255,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(200,255,0,.05) 1px,transparent 1px);background-size:60px 60px;-webkit-mask:radial-gradient(ellipse 70% 62% at 62% 44%,#000 18%,transparent 76%);mask:radial-gradient(ellipse 70% 62% at 62% 44%,#000 18%,transparent 76%)}
 .h5-line{position:absolute;left:0;right:0;bottom:0;width:100%;height:42%;opacity:.6}
 .h5-line path.l{fill:none;stroke:url(#h5g);stroke-width:1.6;stroke-dasharray:4200;stroke-dashoffset:4200;animation:h5draw 5.5s .5s cubic-bezier(.4,0,.2,1) forwards}
 .h5-line path.f{fill:url(#h5f);opacity:0;animation:h5fade 2s 3.2s forwards}
@@ -3109,9 +3109,9 @@ function setLegalLang(page,lang){
 .ph5-a{grid-column:1/9;grid-row:1/3}.ph5-b{grid-column:9/13;grid-row:1/4}.ph5-c{grid-column:1/5;grid-row:3/4}.ph5-d{grid-column:5/9;grid-row:3/4}.ph5-e{grid-column:1/8;grid-row:4/5}.ph5-f{grid-column:8/13;grid-row:4/5}
 .ph5-b img{object-position:50% 40%}.ph5-e img{object-position:50% 55%}.ph5-f img{object-position:46% 60%}
 .ph5-strip{position:relative;margin-top:3.5rem;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
-.ph5-move{display:flex;gap:14px;width:max-content;animation:ph5roll 60s linear infinite}
+.ph5-move{display:flex;width:max-content;animation:ph5roll 120s linear infinite}
 .ph5-strip:hover .ph5-move{animation-play-state:paused}
-.ph5-tile{position:relative;flex:0 0 auto;width:210px;height:280px;border-radius:18px;overflow:hidden;border:1px solid rgba(125,194,0,.14)}
+.ph5-tile{position:relative;flex:0 0 auto;width:210px;height:280px;margin-right:14px;border-radius:18px;overflow:hidden;border:1px solid rgba(125,194,0,.14)}
 .ph5-tile img{width:100%;height:100%;object-fit:cover;filter:brightness(.85)}
 .ph5-tile span{position:absolute;left:10px;bottom:10px;padding:.26rem .6rem;border-radius:999px;background:rgba(3,8,1,.78);backdrop-filter:blur(6px);font-family:var(--font-mono);font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:#E8F5D0;border:1px solid rgba(200,255,0,.18)}
 @keyframes ph5roll{to{transform:translateX(-50%)}}
@@ -3420,7 +3420,20 @@ function setLegalLang(page,lang){
     var g = document.createElement('div'); g.className = 'cg5'; g.setAttribute('aria-hidden', 'true'); document.body.appendChild(g);
     var gx = innerWidth / 2, gy = innerHeight / 3, mx = gx, my = gy, graf = 0;
     document.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; g.classList.add('on'); if (!graf) graf = requestAnimationFrame(gstep); }, { passive: true });
-    document.addEventListener('pointerleave', function () { g.classList.remove('on'); });
+    /* leaving the page into the demo frame must not blink the glow: wait a moment, a message from the frame cancels it */
+    document.addEventListener('pointerleave', function () { clearTimeout(outT); outT = setTimeout(function () { g.classList.remove('on'); }, 160); });
+    /* the demo terminal is a page inside a frame: its mouse moves never reach this page. The demo sends them over
+       (postMessage, works on every origin) and the glow carries on across the frame as one light. */
+    var outT = 0;
+    window.addEventListener('message', function (e) {
+      var d = e.data; if (!d || (d.exxe !== 'ptr' && d.exxe !== 'ptr-out')) return;
+      var f = null; document.querySelectorAll('iframe').forEach(function (x) { if (x.contentWindow === e.source) f = x; });
+      if (!f) return;
+      if (d.exxe === 'ptr-out') return;
+      clearTimeout(outT);
+      var r = f.getBoundingClientRect(), s = r.width / (f.clientWidth || r.width);
+      mx = r.left + d.x * s; my = r.top + d.y * s; g.classList.add('on'); if (!graf) graf = requestAnimationFrame(gstep);
+    });
     function gstep() { gx += (mx - gx) * .14; gy += (my - gy) * .14; g.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0)'; graf = (Math.abs(mx - gx) + Math.abs(my - gy) > .5) ? requestAnimationFrame(gstep) : 0; }
     /* spotlight inside cards */
     document.addEventListener('pointermove', function (e) {
@@ -3496,6 +3509,21 @@ function setLegalLang(page,lang){
       }).catch(function () {});
     } catch (e) {}
   }
+
+  /* hero grid: same 60px size as the page grid and lined up with it, so the lines sit on top of each other instead of doubling */
+  var hg = document.querySelector('.h5-grid');
+  if (hg) {
+    var alignGrid = function () {
+      var r = hg.getBoundingClientRect(), b = document.body.getBoundingClientRect();
+      var x = ((b.left - r.left) % 60 + 60) % 60, y = ((b.top - r.top) % 60 + 60) % 60;
+      hg.style.backgroundPosition = x.toFixed(2) + 'px ' + y.toFixed(2) + 'px';
+    };
+    alignGrid(); addEventListener('resize', alignGrid); addEventListener('load', alignGrid);
+  }
+
+  /* photo strip: four sets instead of two, so the loop never shows an empty gap on wide screens */
+  var mv = document.querySelector('.ph5-move');
+  if (mv) { Array.prototype.slice.call(mv.children).forEach(function (n) { mv.appendChild(n.cloneNode(true)); }); }
 
   /* defaults: English on every load, the app preview first */
   try { setLang('en'); } catch (e) {}
